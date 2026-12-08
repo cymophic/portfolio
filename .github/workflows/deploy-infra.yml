@@ -22,6 +22,7 @@ env:
   TF_VAR_monkeytype_api_key: ${{ secrets.MONKEYTYPE_API_KEY }}
   TF_VAR_gitlab_personal_token: ${{ secrets.GITLAB_PERSONAL_TOKEN }}
   TF_VAR_gitlab_pgx_token: ${{ secrets.GITLAB_PGX_TOKEN }}
+  TF_VAR_azure_eand_pat: ${{ secrets.AZURE_ACN_EAND_PAT }}
 
 jobs:
   plan:

@@ -123,6 +123,37 @@ resource "aws_lambda_permission" "gitlab_eventbridge" {
   source_arn    = aws_scheduler_schedule.gitlab.arn
 }
 
+# Azure DevOps Lambda
+data "archive_file" "azure" {
+  type        = "zip"
+  source_file = "${path.module}/../lambda/azure.mjs"
+  output_path = "${path.module}/../lambda/azure.zip"
+}
+
+resource "aws_lambda_function" "azure" {
+  filename         = data.archive_file.azure.output_path
+  function_name    = "${var.project_name}-azure"
+  role             = aws_iam_role.lambda_shared.arn
+  handler          = "azure.handler"
+  runtime          = "nodejs22.x"
+  source_code_hash = filebase64sha256(data.archive_file.azure.source_file)
+  timeout          = 60
+
+  environment {
+    variables = {
+      AZURE_INSTANCES = jsonencode(local.azure_instances)
+      S3_BUCKET_NAME  = var.bucket_name
+    }
+  }
+}
+
+resource "aws_lambda_permission" "azure_eventbridge" {
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.azure.function_name
+  principal     = "scheduler.amazonaws.com"
+  source_arn    = aws_scheduler_schedule.azure.arn
+}
+
 # WakaTime Lambda
 data "archive_file" "wakatime" {
   type        = "zip"

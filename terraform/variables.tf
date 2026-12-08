@@ -124,3 +124,23 @@ variable "gitlab_pgx_token" {
   sensitive   = true
   default     = ""
 }
+
+# Azure DevOps: EAND (eandai org)
+variable "azure_eand_org" {
+  description = "Azure DevOps organization name for the EAND instance"
+  type        = string
+  default     = "eandai"
+}
+
+variable "azure_eand_author_email" {
+  description = "Commit author email used to filter Azure DevOps commits for the EAND instance"
+  type        = string
+  default     = "97153344+cymophic@users.noreply.github.com"
+}
+
+variable "azure_eand_pat" {
+  description = "Personal access token (Code Read) for the EAND Azure DevOps org"
+  type        = string
+  sensitive   = true
+  default     = ""
+}

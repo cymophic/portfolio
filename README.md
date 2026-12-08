@@ -291,6 +291,7 @@ The following are configured in **Settings → Secrets and Variables → Actions
 | `GITLAB_PROJECT_TOKEN` | GitLab PAT for the read-only mirror push |
 | `GITLAB_PERSONAL_TOKEN` | Personal PAT for contribution graph |
 | `GITLAB_PGX_TOKEN` | Personal PAT for contribution graph |
+| `AZURE_ACN_EAND_PAT` | Personal PAT for Azure DevOps contribution graph |
 | `WAKATIME_API_KEY` | WakaTime API key |
 | `SPOTIFY_CLIENT_ID` | Spotify client ID |
 | `SPOTIFY_CLIENT_SECRET` | Spotify client secret |
@@ -360,6 +361,7 @@ Pre-generated JSON files served from CloudFront, updated on a schedule via Event
 |---|---|---|---|
 | `/stats/github.json` | GitHub profile stats | Hourly | `{ contributions, totalCommits, weeks, recentPortfolioCommits, recentActivity }` |
 | `/stats/gitlab.json` | GitLab contribution stats (all instances merged) | Daily | `{ contributions, commits, weeks }` |
+| `/stats/azure.json` | Azure DevOps contribution stats | Daily | `{ contributions, commits, weeks }` |
 | `/stats/wakatime.json` | WakaTime coding hours | Hourly | `{ today, weekly, monthly, yearly }` |
 | `/stats/spotify.json` | Spotify static stats | Hourly | `{ topTrack, topArtist, lastPlayed }` |
 | `/stats/monkeytype.json` | Monkeytype personal bests | Daily | `{ time: { 15, 60: { wpm, acc, consistency, timestamp } } }` |
