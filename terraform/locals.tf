@@ -19,4 +19,14 @@ locals {
       token    = var.gitlab_pgx_token
     }] : [],
   )
+
+  # Azure DevOps instance list for the contribution Lambda
+  azure_instances = concat(
+    var.azure_eand_pat != "" ? [{
+      name        = "azure-eand"
+      org         = var.azure_eand_org
+      authorEmail = var.azure_eand_author_email
+      token       = var.azure_eand_pat
+    }] : [],
+  )
 }

@@ -27,6 +27,7 @@ resource "aws_iam_role_policy" "eventbridge_scheduler_invoke" {
         aws_lambda_function.spotify_stats.arn,
         aws_lambda_function.monkeytype.arn,
         aws_lambda_function.gitlab.arn,
+        aws_lambda_function.azure.arn,
       ]
     }]
   })
@@ -90,6 +91,18 @@ resource "aws_scheduler_schedule" "gitlab" {
 
   target {
     arn      = aws_lambda_function.gitlab.arn
+    role_arn = aws_iam_role.eventbridge_scheduler.arn
+  }
+}
+
+resource "aws_scheduler_schedule" "azure" {
+  name = "${var.project_name}-azure"
+
+  schedule_expression = "rate(24 hours)"
+  flexible_time_window { mode = "OFF" }
+
+  target {
+    arn      = aws_lambda_function.azure.arn
     role_arn = aws_iam_role.eventbridge_scheduler.arn
   }
 }

@@ -12,11 +12,13 @@ import {
 
 import { fetchGithubData } from "@/lib/services/github";
 import { fetchGitlabData } from "@/lib/services/gitlab";
+import { fetchAzureData } from "@/lib/services/azure";
 import { fetchWakatimeStats } from "@/lib/services/wakatime";
 import { fetchSpotifyStats } from "@/lib/services/spotify";
 import { fetchMonkeytypeStats } from "@/lib/services/monkeytype";
 import type { GithubData } from "@/lib/services/github";
 import type { GitlabData } from "@/lib/services/gitlab";
+import type { AzureData } from "@/lib/services/azure";
 import type { WakatimeStats } from "@/lib/services/wakatime";
 import type { SpotifyStats } from "@/lib/services/spotify";
 import type { MonkeytypeStats } from "@/lib/services/monkeytype";
@@ -121,6 +123,7 @@ export default function Stats() {
   // External service stats
   const [githubStats, setGithubStats] = useState<GithubStats | null>(null);
   const [gitlabStats, setGitlabStats] = useState<GitlabData | null>(null);
+  const [azureStats, setAzureStats] = useState<AzureData | null>(null);
   const [wakatimeStats, setWakatimeStats] = useState<WakatimeStats | null>(
     null,
   );
@@ -160,6 +163,7 @@ export default function Stats() {
       ),
     );
     fetchGitlabData().then(setGitlabStats);
+    fetchAzureData().then(setAzureStats);
     fetchSpotifyStats().then((data) => {
       setSpotifyStats(data);
       if (data?.nowPlaying) {
@@ -195,13 +199,13 @@ export default function Stats() {
     ageStat(age, profileInfo.birthday),
     locationStat(time),
     spotifyStat(spotifyStats, nowOrLast),
-    commitStat(githubStats, gitlabStats),
+    commitStat(githubStats, gitlabStats, azureStats),
     wakatimeStat(wakatimeStats),
     monkeytypeStat(monkeytypeStats),
   ];
 
   const merged = mergeContributionWeeks(
-    [githubStats?.weeks ?? [], gitlabStats?.weeks ?? []],
+    [githubStats?.weeks ?? [], gitlabStats?.weeks ?? [], azureStats?.weeks ?? []],
     getLocalDate(timezone),
   );
 
@@ -373,9 +377,12 @@ function spotifyStat(
 function commitStat(
   githubStats: GithubStats | null,
   gitlabStats: GitlabData | null,
+  azureStats: AzureData | null,
 ): StatItemType {
   const totalCommits =
-    (githubStats?.totalCommits ?? 0) + (gitlabStats?.commits ?? 0);
+    (githubStats?.totalCommits ?? 0) +
+    (gitlabStats?.commits ?? 0) +
+    (azureStats?.commits ?? 0);
   return {
     icon: <IconCode size={18} />,
     label: (
