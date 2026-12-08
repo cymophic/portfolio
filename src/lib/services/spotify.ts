@@ -22,8 +22,11 @@ export async function fetchSpotifyStats(): Promise<SpotifyStats | null> {
       fetch(`${apiUrl}/spotify/now-playing`),
     ]);
 
-    const stats = await statsRes.json();
-    const nowPlaying = await nowPlayingRes.json();
+    if (!statsRes.ok || !nowPlayingRes.ok) return null;
+
+    const stats = await statsRes.json().catch(() => null);
+    const nowPlaying = await nowPlayingRes.json().catch(() => null);
+    if (!stats || !nowPlaying) return null;
 
     return { ...stats, nowPlaying: nowPlaying.nowPlaying ?? null };
   } catch (error) {

@@ -13,7 +13,8 @@ export async function fetchAzureData(): Promise<AzureData | null> {
   try {
     const res = await fetch(`${url}/stats/azure.json`);
     if (!res.ok) return null;
-    const result = await res.json();
+    const result = await res.json().catch(() => null);
+    if (!result) return null;
     if (result.contributions == null) return null;
     return {
       contributions: result.contributions,
