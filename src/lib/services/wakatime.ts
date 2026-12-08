@@ -11,7 +11,9 @@ export async function fetchWakatimeStats(): Promise<WakatimeStats | null> {
 
   try {
     const res = await fetch(`${url}/stats/wakatime.json`);
-    const result = await res.json();
+    if (!res.ok) return null;
+    const result = await res.json().catch(() => null);
+    if (!result) return null;
     return result.monthly != null &&
       result.yearly != null &&
       result.weekly != null

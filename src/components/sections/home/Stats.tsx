@@ -52,22 +52,33 @@ type NowOrLast = NonNullable<
   SpotifyStats["nowPlaying"] | SpotifyStats["lastPlayed"]
 >;
 
+type SourceName = "GitHub" | "GitLab" | "Azure";
+
+export type ContributionBreakdown = Partial<Record<SourceName, number>>;
+
 function mergeContributionWeeks(
-  weeksList: Week[][],
+  sources: { name: SourceName; weeks: Week[] }[],
   today?: string,
 ): {
   weeks: Week[];
   totalContributions: number;
+  breakdownByDate: Map<string, ContributionBreakdown>;
 } {
   const byDate = new Map<string, number>();
+  const breakdownByDate = new Map<string, ContributionBreakdown>();
   let totalContributions = 0;
   let minTime = Infinity;
   let maxTime = -Infinity;
 
-  for (const weeks of weeksList) {
-    for (const week of weeks) {
+  for (const source of sources) {
+    for (const week of source.weeks) {
       for (const day of week.contributionDays) {
         byDate.set(day.date, (byDate.get(day.date) ?? 0) + day.contributionCount);
+        const prev = breakdownByDate.get(day.date) ?? {};
+        breakdownByDate.set(day.date, {
+          ...prev,
+          [source.name]: (prev[source.name] ?? 0) + day.contributionCount,
+        });
         totalContributions += day.contributionCount;
         const t = Date.parse(day.date);
         if (t < minTime) minTime = t;
@@ -76,7 +87,9 @@ function mergeContributionWeeks(
     }
   }
 
-  if (byDate.size === 0) return { weeks: [], totalContributions: 0 };
+  if (byDate.size === 0) {
+    return { weeks: [], totalContributions: 0, breakdownByDate };
+  }
 
   const todayTime = today ? Date.parse(today) : Infinity;
   if (todayTime < maxTime) maxTime = todayTime;
@@ -111,7 +124,7 @@ function mergeContributionWeeks(
     if (!remaining) break;
   }
 
-  return { weeks, totalContributions };
+  return { weeks, totalContributions, breakdownByDate };
 }
 
 // Stats section
@@ -205,7 +218,11 @@ export default function Stats() {
   ];
 
   const merged = mergeContributionWeeks(
-    [githubStats?.weeks ?? [], gitlabStats?.weeks ?? [], azureStats?.weeks ?? []],
+    [
+      { name: "GitHub", weeks: githubStats?.weeks ?? [] },
+      { name: "GitLab", weeks: gitlabStats?.weeks ?? [] },
+      { name: "Azure", weeks: azureStats?.weeks ?? [] },
+    ],
     getLocalDate(timezone),
   );
 
@@ -218,6 +235,7 @@ export default function Stats() {
           <ContributionGraph
             weeks={merged.weeks}
             totalContributions={merged.totalContributions}
+            breakdownByDate={merged.breakdownByDate}
           />
         ) : (
           <Skeleton shape="pill" className="h-32.25 w-full" />

@@ -8,14 +8,14 @@ import {
 import { createPortal } from "react-dom";
 
 type TooltipState = {
-  content: string;
+  content: ReactNode;
   top: number;
   left: number;
   isTop: boolean;
 } | null;
 
 type TooltipContextType = {
-  show: (content: string, triggerEl: HTMLDivElement) => void;
+  show: (content: ReactNode, triggerEl: HTMLDivElement) => void;
   hide: () => void;
 };
 
@@ -32,7 +32,7 @@ export function TooltipProvider({ children }: { children: ReactNode }) {
     setVisible(false);
   }, []);
 
-  const show = useCallback((content: string, triggerEl: HTMLDivElement) => {
+  const show = useCallback((content: ReactNode, triggerEl: HTMLDivElement) => {
     const rect = triggerEl.getBoundingClientRect();
     const isTop = window.innerHeight - rect.bottom < 60;
 
@@ -99,7 +99,7 @@ export function TooltipProvider({ children }: { children: ReactNode }) {
 
 // Tooltip
 type Props = {
-  content: string;
+  content: ReactNode;
   disabled?: boolean;
   children: ReactNode;
   className?: string;

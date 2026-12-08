@@ -5,9 +5,18 @@ import { useTheme } from "@wrksz/themes/client";
 import Tooltip from "@/components/ui/Tooltip";
 import type { Week } from "@/lib/services/github";
 
+type SourceName = "GitHub" | "GitLab" | "Azure";
+
 type Props = {
   weeks: Week[];
   totalContributions?: number;
+  breakdownByDate?: Map<string, Partial<Record<SourceName, number>>>;
+};
+
+const SOURCE_COLORS: Record<SourceName, string> = {
+  GitHub: "#8b949e",
+  GitLab: "#FC6D26",
+  Azure: "#0078D4",
 };
 type PaletteKey = keyof typeof PALETTES;
 
@@ -154,9 +163,19 @@ function getColor(count: number, isDark: boolean): string {
   return color.max;
 }
 
+function formatDate(date: string) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export default function ContributionGraph({
   weeks,
   totalContributions,
+  breakdownByDate,
 }: Props) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
@@ -177,22 +196,49 @@ export default function ContributionGraph({
           <div className="flex gap-0.75">
             {weeks.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-0.75">
-                {week.contributionDays.map((day) => (
-                  <Tooltip
-                    key={day.date}
-                    content={`${day.contributionCount} contributions on ${new Date(day.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
-                  >
-                    <div
-                      style={{
-                        backgroundColor: getColor(
-                          day.contributionCount,
-                          isDark,
-                        ),
-                      }}
-                      className="h-3 w-3 rounded-sm"
-                    />
-                  </Tooltip>
-                ))}
+                {week.contributionDays.map((day) => {
+                  const breakdown = breakdownByDate?.get(day.date);
+                  const sources = (Object.entries(breakdown ?? {}) as [SourceName, number][])
+                    .filter(([, count]) => count > 0);
+
+                  return (
+                    <Tooltip
+                      key={day.date}
+                      content={
+                        <div className="flex flex-col gap-1">
+                          <span>
+                            {day.contributionCount} contribution{day.contributionCount === 1 ? "" : "s"} on {formatDate(day.date)}
+                          </span>
+                          {sources.length > 0 && (
+                            <div className="mt-1 flex flex-col gap-1">
+                              {sources.map(([name, count]) => (
+                                <span key={name} className="flex items-center gap-1.5">
+                                  <span
+                                    style={{ backgroundColor: SOURCE_COLORS[name] }}
+                                    className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+                                  />
+                                  <span>
+                                    {name} = {count} contribution{count === 1 ? "" : "s"}
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      }
+                    >
+                      <div
+                        style={{
+                          backgroundColor: getColor(
+                            day.contributionCount,
+                            isDark,
+                          ),
+                        }}
+                        className="h-3 w-3 rounded-sm"
+                      />
+                    </Tooltip>
+                  );
+                })}
               </div>
             ))}
           </div>

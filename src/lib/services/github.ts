@@ -20,7 +20,9 @@ export async function fetchGithubData(): Promise<GithubData | null> {
 
   try {
     const res = await fetch(`${url}/stats/github.json`);
-    const result = await res.json();
+    if (!res.ok) return null;
+    const result = await res.json().catch(() => null);
+    if (!result) return null;
     const commit = result.recentPortfolioCommits?.[0];
 
     if (result.contributions == null || result.totalCommits == null || !commit) return null;
