@@ -55,7 +55,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: terraform-plan
-          path: terraform/tfplan
+          path: |
+            terraform/tfplan
+            lambda/*.zip
           retention-days: 1
 
   apply:
@@ -86,7 +88,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: terraform-plan
-          path: terraform
+          path: .
 
       - name: Terraform apply
         working-directory: terraform
