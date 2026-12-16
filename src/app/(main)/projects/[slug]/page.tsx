@@ -14,6 +14,27 @@ import {
   IconCodeblock,
 } from "@tabler/icons-react";
 
+const wipSlugs = new Set(["hangman", "cymo-gpt", "pmc-business", "mobilecare-ph"]);
+
+function getProjectJsonLd(project: (typeof projects)[0], slug: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: project.title,
+    description: project.description,
+    url: project.url ?? `${websiteURL}/projects/${slug}`,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Web",
+    ...(project.cover && { image: `${websiteURL}${project.cover}` }),
+    ...(project.repo && { codeRepository: project.repo }),
+    author: {
+      "@type": "Person",
+      name: "Luis Abhram",
+      url: websiteURL,
+    },
+  };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -22,6 +43,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
+
+  const isWip = wipSlugs.has(slug);
 
   return {
     title: `${project.title}`,
@@ -34,6 +57,10 @@ export async function generateMetadata({
       description: project.description,
       url: `${websiteURL}/projects/${slug}`,
       ...(project.cover && { images: [{ url: project.cover }] }),
+    },
+    ...(isWip && { robots: { index: false, follow: true } }),
+    other: {
+      "script:ld+json": JSON.stringify(getProjectJsonLd(project, slug)),
     },
   };
 }

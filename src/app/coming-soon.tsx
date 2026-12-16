@@ -12,6 +12,10 @@ const wip = new Set([
   "/projects/mobilecare-ph/",
 ]);
 
+export const metadata = {
+  robots: { index: false, follow: true },
+};
+
 export default function ComingSoon({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname();
 
