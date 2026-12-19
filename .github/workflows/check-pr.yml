@@ -161,10 +161,50 @@ jobs:
               .join('\n')
               .replace(/\n{3,}/g, '\n\n')
               .trim() || 'No plan output.';
+            const wrapLongLines = (text, max = 120) => text.split('\n').map((line) => {
+              const indent = (line.match(/^\s*/) || [''])[0];
+              const words = line.trim().split(/\s+/).filter(Boolean);
+              if (!words.length) return line;
+
+              const continuationIndent = indent + '  ';
+              const wrapped = [];
+              let current = indent;
+
+              for (const word of words) {
+                const next = current === indent || current === continuationIndent
+                  ? current + word
+                  : `${current} ${word}`;
+
+                if (next.length <= max) {
+                  current = next;
+                  continue;
+                }
+
+                if (current.trim()) wrapped.push(current);
+
+                if (continuationIndent.length + word.length > max) {
+                  const chunkSize = Math.max(1, max - continuationIndent.length);
+                  for (let i = 0; i < word.length; i += chunkSize) {
+                    const chunk = word.slice(i, i + chunkSize);
+                    if (i + chunkSize >= word.length) {
+                      current = continuationIndent + chunk;
+                    } else {
+                      wrapped.push(continuationIndent + chunk);
+                    }
+                  }
+                } else {
+                  current = continuationIndent + word;
+                }
+              }
+
+              if (current.trim()) wrapped.push(current);
+              return wrapped.join('\n');
+            }).join('\n');
+            const wrappedPlan = wrapLongLines(planText);
             const maxChars = 60000;
-            const bodyPlan = planText.length > maxChars
-              ? `${planText.slice(0, maxChars)}\n\n... (truncated; see workflow logs/summary for full output)`
-              : planText;
+            const bodyPlan = wrappedPlan.length > maxChars
+              ? `${wrappedPlan.slice(0, maxChars)}\n\n... (truncated; see workflow logs/summary for full output)`
+              : wrappedPlan;
             const exitcode = '${{ steps.plan.outputs.exitcode }}';
             const outcome = exitcode === '0'
               ? 'No changes'
@@ -182,8 +222,6 @@ jobs:
               '### Terraform plan',
               '',
               intro,
-              '',
-              `**Result:** ${outcome}`,
               '',
               '<details><summary>Show plan</summary>',
               '',
