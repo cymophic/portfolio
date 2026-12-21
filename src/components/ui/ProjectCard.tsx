@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   IconExternalLink,
   IconCodeblock,
@@ -27,26 +27,32 @@ export default function ProjectCard({
   showImage?: boolean;
   priority?: boolean;
 }) {
-  const router = useRouter();
-
-  // Navigates to the detail page if it has one
-  const handleClick = () => {
-    if (project.page) router.push(`/projects/${project.slug}`);
-  };
+  const detailHref = project.page ? `/projects/${project.slug}/` : null;
 
   return (
-    <div
-      onClick={handleClick}
-      className={`h-full flex flex-col gap-4 rounded-2xl group ${project.page ? "cursor-pointer" : "cursor-default"}`}
-    >
+    <div className="h-full flex flex-col gap-4 rounded-2xl group">
       {/* Cover Image */}
       {project.cover && (
         <div className={showImage ? "" : "hidden"}>
-          <CoverImage
-            src={project.cover}
-            title={project.title}
-            priority={priority}
-          />
+          {detailHref ? (
+            <Link
+              href={detailHref}
+              aria-label={`Read ${project.title} case study`}
+              className="block"
+            >
+              <CoverImage
+                src={project.cover}
+                title={project.title}
+                priority={priority}
+              />
+            </Link>
+          ) : (
+            <CoverImage
+              src={project.cover}
+              title={project.title}
+              priority={priority}
+            />
+          )}
         </div>
       )}
 
@@ -55,9 +61,18 @@ export default function ProjectCard({
         {/* Title + Links */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-700 dark:text-zinc-300">
-              {project.title}
-            </span>
+            {detailHref ? (
+              <Link
+                href={detailHref}
+                className="text-lg font-semibold text-zinc-700 dark:text-zinc-300 underline decoration-transparent underline-offset-4 hover:decoration-current transition-colors"
+              >
+                {project.title}
+              </Link>
+            ) : (
+              <span className="text-lg font-semibold text-zinc-700 dark:text-zinc-300">
+                {project.title}
+              </span>
+            )}
             <div className="flex items-center gap-1 mb-0.5">
               {project.url && <LiveLink project={project} />}
               {project.repo && <RepoLink project={project} />}
