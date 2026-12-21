@@ -59,9 +59,6 @@ export async function generateMetadata({
       ...(project.cover && { images: [{ url: project.cover }] }),
     },
     ...(isWip && { robots: { index: false, follow: true } }),
-    other: {
-      "script:ld+json": JSON.stringify(getProjectJsonLd(project, slug)),
-    },
   };
 }
 
@@ -78,6 +75,8 @@ export default async function Project({
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
+  const projectJsonLd = getProjectJsonLd(project, slug);
+
   const contentPath = path.join(
     process.cwd(),
     "src/content/projects",
@@ -92,6 +91,12 @@ export default async function Project({
 
   return (
     <section className="w-full">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="mx-auto max-w-3xl flex flex-col px-6 sm:px-10">
         {/* Cover Image */}
         {project.cover && (
