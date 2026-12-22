@@ -11,19 +11,23 @@ export default function Intro() {
     <section className="w-full">
       <div className="flex flex-col justify-center mx-auto px-6 gap-6 items-center sm:px-10">
         {/* Profile Image - Small Screens */}
-        <div className="shrink-0">
+        <div className="shrink-0 hero-enter" style={{ animationDelay: "60ms" }}>
           <ProfileImage width={64} height={64} />
         </div>
         {/* Name */}
-        <h1 className="whitespace-nowrap -mb-2">
+        <h1 className="whitespace-nowrap -mb-2 hero-enter" style={{ animationDelay: "140ms" }}>
           <span className="font-mono text-4xl font-semibold leading-tight tracking-wide text-zinc-700 dark:text-zinc-200">
             {profileInfo.name}
           </span>
         </h1>
         {/* Subline */}
-        {profileInfo.title && <Title />}
+        {profileInfo.title && (
+          <div className="hero-enter" style={{ animationDelay: "220ms" }}>
+            <Title />
+          </div>
+        )}
         {/* Buttons */}
-        <div className="flex flex-col items-center gap-4 w-full sm:w-fit sm:flex-row">
+        <div className="flex flex-col items-center gap-4 w-full sm:w-fit sm:flex-row hero-enter" style={{ animationDelay: "300ms" }}>
           <div className="w-full max-w-94 sm:w-fit">
             <ScheduleButton />
           </div>
@@ -32,7 +36,7 @@ export default function Intro() {
           </div>
         </div>
         {/* Social Links */}
-        <div className="mt-1">
+        <div className="mt-1 hero-enter" style={{ animationDelay: "380ms" }}>
           <SocialLinks iconSize={24} />
         </div>
       </div>

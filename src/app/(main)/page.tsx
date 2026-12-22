@@ -5,17 +5,30 @@ import Work from "@/components/sections/home/Career";
 import Education from "@/components/sections/home/Education";
 import Projects from "@/components/sections/home/Projects";
 import Contact from "@/components/sections/home/Contact";
+import RevealOnScroll from "@/components/ui/RevealOnScroll";
 
 export default function Home() {
   return (
     <div className="mx-auto max-w-4xl w-full flex flex-1 flex-col font-sans gap-24">
       <Intro />
-      <About />
-      <Work />
-      <Education />
-      <Projects />
-      <Stats />
-      <Contact />
+      <RevealOnScroll>
+        <About />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <Work />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <Education />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <Projects />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <Stats />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <Contact />
+      </RevealOnScroll>
     </div>
   );
 }
