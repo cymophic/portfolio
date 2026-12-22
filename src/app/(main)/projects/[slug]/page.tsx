@@ -9,6 +9,7 @@ import type { Components } from "react-markdown";
 
 import { websiteURL, projects } from "@/lib/site";
 import Pill from "@/components/ui/Pill";
+import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import {
   IconExternalLink,
   IconCodeblock,
@@ -59,9 +60,6 @@ export async function generateMetadata({
       ...(project.cover && { images: [{ url: project.cover }] }),
     },
     ...(isWip && { robots: { index: false, follow: true } }),
-    other: {
-      "script:ld+json": JSON.stringify(getProjectJsonLd(project, slug)),
-    },
   };
 }
 
@@ -78,6 +76,8 @@ export default async function Project({
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
+  const projectJsonLd = getProjectJsonLd(project, slug);
+
   const contentPath = path.join(
     process.cwd(),
     "src/content/projects",
@@ -92,10 +92,16 @@ export default async function Project({
 
   return (
     <section className="w-full">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="mx-auto max-w-3xl flex flex-col px-6 sm:px-10">
         {/* Cover Image */}
         {project.cover && (
-          <div className="rounded-2xl mb-8">
+          <div className="rounded-2xl mb-8 hero-enter" style={{ animationDelay: "60ms" }}>
             <Image
               src={project.cover}
               alt={`${project.title} cover`}
@@ -108,7 +114,7 @@ export default async function Project({
         )}
 
         {/* Title + Links */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between mb-6 md:mb-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between mb-6 md:mb-4 hero-enter" style={{ animationDelay: "140ms" }}>
           <h1 className="text-2xl font-semibold text-zinc-700 dark:text-zinc-300">
             {project.title}
           </h1>
@@ -140,7 +146,7 @@ export default async function Project({
         </div>
 
         {/* Tags */}
-        <div className="flex flex-wrap gap-1.5 mb-16 max-w-md">
+        <div className="flex flex-wrap gap-1.5 mb-16 max-w-md hero-enter" style={{ animationDelay: "220ms" }}>
           {project.tags.map((tag, i) => (
             <Pill key={i} text={tag} />
           ))}
@@ -148,18 +154,20 @@ export default async function Project({
 
         {/* Markdown Content or Simple Fallback */}
         {markdownContent ? (
-          <div className="prose-custom">
+          <RevealOnScroll className="prose-custom">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={markdownComponents}
             >
               {markdownContent}
             </ReactMarkdown>
-          </div>
+          </RevealOnScroll>
         ) : (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 pb-20">
-            No additional content yet.
-          </p>
+          <RevealOnScroll>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 pb-20">
+              No additional content yet.
+            </p>
+          </RevealOnScroll>
         )}
       </div>
     </section>

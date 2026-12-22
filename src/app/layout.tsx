@@ -49,23 +49,6 @@ export const metadata: Metadata = {
     description,
     images: [{ url: "/avatar.png", alt: `${profileInfo.name} avatar` }],
   },
-  keywords: [
-    "Luis Abhram",
-    "cymophic",
-    "Full-Stack DevOps Engineer",
-    "Philippines",
-    "Django",
-    "Next.js",
-    "AWS",
-    "Docker",
-    "CI/CD",
-    "DevOps",
-    "Terraform",
-    "GitHub Actions",
-    "Grafana",
-    "Prometheus",
-    "Ansible",
-  ],
 };
 
 const personJsonLd = {
@@ -103,11 +86,15 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         <script
           defer
