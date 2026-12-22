@@ -40,7 +40,7 @@ export default function RevealOnScroll({ children, className, delay = 0, style, 
     <div
       ref={ref}
       className={cn("reveal-on-scroll", className)}
-      style={{ ...style, transitionDelay: `${delay}ms` }}
+      style={delay ? { ...style, transitionDelay: `${delay}ms` } : style}
       {...props}
     >
       {children}
